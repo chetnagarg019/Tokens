@@ -3,12 +3,22 @@ import jwt from "jsonwebtoken";
 
 async function registerUser(req, res) {
   const { name, email, password } = req.body;
+  
+  //if email is already exist then print this msg
+  const isUserExist = await User.findOne({email})
 
+  if(isUserExist) {
+    return res.status(409).json({
+        message : "User already exist"
+    })
+  }
+  
   const user = await User.create({
     name,
     email,
     password,
   });
+
 
   const token = jwt.sign(
     {
@@ -17,10 +27,11 @@ async function registerUser(req, res) {
     process.env.JWT_SECRET,
   );
 
+  res.cookie("token",token);
+
   res.status(201).json({
     message: "User registeres succesfully",
-    user,
-    token
+    user
     
   })
   //jwt.sign() method hi token create krke degi
@@ -31,3 +42,4 @@ async function registerUser(req, res) {
 }
 
 export default { registerUser };
+
